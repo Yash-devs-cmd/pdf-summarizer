@@ -23,6 +23,9 @@ huggingface_hub>=0.24.0
 pypdf>=4.0.0
 pymupdf>=1.24.0
 
+# DOCX loading
+docx2txt>=0.8
+
 # Embeddings / text models
 transformers>=4.46.0
 sentence-transformers>=2.2.2

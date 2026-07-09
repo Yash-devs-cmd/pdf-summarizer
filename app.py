@@ -27,7 +27,9 @@ config = load_config()
 # s-1: User Uploads Study Material
 # ------------------------------------------------------------
 uploaded_files = st.file_uploader(
-    "Upload your study material (PDF)", type=["pdf"], accept_multiple_files=True
+    "Upload your study material (PDF or DOCX)",
+    type=["pdf", "docx"],
+    accept_multiple_files=True,
 )
 
 if uploaded_files:
@@ -36,7 +38,8 @@ if uploaded_files:
             # save the uploaded files to disk since the loader needs filepaths
             filepaths = []
             for uploaded_file in uploaded_files:
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+                suffix = os.path.splitext(uploaded_file.name)[1].lower()
+                with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
                     tmp.write(uploaded_file.read())
                     filepaths.append(tmp.name)
 
