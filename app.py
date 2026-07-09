@@ -1,7 +1,18 @@
 import asyncio
+import os
 import tempfile
 
 import streamlit as st
+
+# Streamlit Community Cloud only exposes secrets via st.secrets, not the
+# process environment, but langchain/huggingface_hub read API keys from
+# os.environ - bridge them across when a secrets.toml is configured.
+try:
+    for _key in ("MISTRAL_API_KEY", "HUGGINGFACEHUB_API_TOKEN"):
+        if _key in st.secrets:
+            os.environ[_key] = st.secrets[_key]
+except FileNotFoundError:
+    pass
 
 from config_entity.config import load_config
 from main import ingestion, retrival, generation
