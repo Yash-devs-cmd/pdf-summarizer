@@ -15,20 +15,24 @@ config = load_config()
 # ------------------------------------------------------------
 # s-1: User Uploads Study Material
 # ------------------------------------------------------------
-uploaded_file = st.file_uploader("Upload your study material (PDF)", type=["pdf"])
+uploaded_files = st.file_uploader(
+    "Upload your study material (PDF)", type=["pdf"], accept_multiple_files=True
+)
 
-if uploaded_file is not None:
-    if st.button("Process Document"):
-        with st.spinner("Loading, chunking and embedding document..."):
-            # save the uploaded file to disk since the loader needs a filepath
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-                tmp.write(uploaded_file.read())
-                config.document.filepath = tmp.name
+if uploaded_files:
+    if st.button("Process Documents"):
+        with st.spinner("Loading, chunking and embedding documents..."):
+            # save the uploaded files to disk since the loader needs filepaths
+            filepaths = []
+            for uploaded_file in uploaded_files:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+                    tmp.write(uploaded_file.read())
+                    filepaths.append(tmp.name)
 
-            chunks = asyncio.run(ingestion(config))
+            chunks = asyncio.run(ingestion(config, filepaths))
 
             if not chunks:
-                st.error("Failed to load/chunk the document. Check the terminal logs.")
+                st.error("Failed to load/chunk the documents. Check the terminal logs.")
             else:
                 retriver = asyncio.run(retrival(config, chunks))
 
@@ -36,7 +40,9 @@ if uploaded_file is not None:
                     st.error("Failed to build the retriever. Check the terminal logs.")
                 else:
                     st.session_state["retriver"] = retriver
-                    st.success(f"Document processed into {len(chunks)} chunks. Ready for questions!")
+                    st.success(
+                        f"{len(uploaded_files)} document(s) processed into {len(chunks)} chunks. Ready for questions!"
+                    )
 
 # ------------------------------------------------------------
 # s-6 -> s-10: User asks a Question -> Answer

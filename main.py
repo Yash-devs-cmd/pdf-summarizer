@@ -16,24 +16,29 @@ from config_entity.config import load_config
 load_dotenv()
 
 
-async def load_document(filepath:str):
+async def load_document(filepaths:list[str]):
     try:
-        if not filepath:
+        if not filepaths:
             raise ValueError('File does not exist')
-        loader = PyPDFLoader(filepath)
-        docs = await asyncio.to_thread(loader.load)
-        
+
+        docs = []
+        for filepath in filepaths:
+            loader = PyPDFLoader(filepath)
+            file_docs = await asyncio.to_thread(loader.load)
+            if file_docs:
+                docs.extend(file_docs)
+
         if not docs :
             raise FileNotFoundError('file has not been Found')
         # print(f'Documents are loaded : {docs}')
-        
-        print('Document has Been Loaded')
-        
+
+        print(f'{len(docs)} pages loaded from {len(filepaths)} document(s)')
+
         return docs
-    
+
     except Exception as e:
         print(f'Error : {e}')
-        return None 
+        return None
     
 ## For Cleaning the Text which is not Unicode(utf-8)
 def clean_text(text: str) -> str:
@@ -138,9 +143,9 @@ async def retreive_document(retriever,query:str)->str|None:
 
 
 # function to ingest / load documents and chunk them
-async def ingestion(config):
-    docs = await load_document(config.document.filepath)
-    
+async def ingestion(config, filepaths:list[str]|None = None):
+    docs = await load_document(filepaths or [config.document.filepath])
+
     if not docs:
         return
      
